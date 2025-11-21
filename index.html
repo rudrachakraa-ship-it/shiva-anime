@@ -1,0 +1,369 @@
+<!--
+FrameForge — GitHub Pages-ready single-file website (index.html)
+Instructions:
+1) Copy this file into your repository as `index.html` (root or docs/)
+2) Commit & push to GitHub.
+3) In repo settings -> Pages -> Source: select main branch (root or /docs) -> Save. Your site will be live at https://<your-username>.github.io/<repo-name>/
+4) To split into multiple files: extract the <style> block to style.css, <script> to script.js and update references.
+5) Replace placeholder assets (SVGs, data) with your own images. See "How to add images" section near the bottom of the file.
+
+This single-file includes:
+- Responsive Hero with animated avatar (SVG + CSS)
+- Services / Pricing cards with animations
+- Portfolio gallery (click to open modal)
+- About & Workflow
+- Contact (mailto + copy email)
+- Small JS utilities for interactivity
+
+Built to be fully static and GitHub Pages-compatible.
+-->
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>FrameForge — Animation Studio</title>
+  <meta name="description" content="FrameForge — Character animation, motion graphics, and concept art. Hire Shiva for studio-quality animated content." />
+  <meta name="theme-color" content="#0f172a" />
+  <style>
+    /* --- Reset & base --- */
+    :root{--bg:#071026;--card:#0b1b2b;--muted:#9fb3c8;--accent:#ff6b6b;--glass:rgba(255,255,255,0.04);}
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial;}
+    body{background:linear-gradient(180deg,var(--bg),#041226);color:#e6f0fa;line-height:1.45}
+    a{color:inherit;text-decoration:none}
+    .container{max-width:1100px;margin:0 auto;padding:28px}
+
+    /* --- Header --- */
+    header{display:flex;align-items:center;justify-content:space-between;padding:12px 0}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:48px;height:48px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,#1e3a8a,#7c3aed);box-shadow:0 6px 20px rgba(0,0,0,0.6);}
+    .logo svg{width:28px;height:28px}
+    .brand h1{font-size:18px;letter-spacing:0.6px}
+    nav{display:flex;gap:14px;align-items:center}
+    .btn{background:var(--glass);padding:10px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);cursor:pointer}
+    .btn.primary{background:linear-gradient(90deg,var(--accent),#ff9f7a);color:#061022;border:none}
+
+    /* --- Hero --- */
+    .hero{display:grid;grid-template-columns:1fr 420px;gap:28px;align-items:center;padding:36px 0}
+    .hero-left h2{font-size:34px;margin-bottom:12px}
+    .hero-left p{color:var(--muted);margin-bottom:18px}
+    .ctas{display:flex;gap:12px}
+
+    /* Animated avatar card */
+    .avatar-card{background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));border-radius:16px;padding:18px;border:1px solid rgba(255,255,255,0.04);box-shadow: 0 10px 30px rgba(2,6,23,0.6);display:flex;flex-direction:column;gap:12px}
+    .avatar-stage{height:320px;display:grid;place-items:center;position:relative;overflow:hidden;border-radius:10px;background:linear-gradient(180deg,#071829,#051025)}
+    /* 'breathing' and subtle move */
+    .avatar{width:260px;height:260px;transform-origin:center;animation:float 6s ease-in-out infinite}
+    @keyframes float{0%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-8px) rotate(1deg)}100%{transform:translateY(0) rotate(-1deg)}}
+    .avatar .spark{filter:drop-shadow(0 6px 18px rgba(124,58,237,0.18))}
+
+    /* morph toggle */
+    .morph-toggle{display:flex;gap:8px;align-items:center;justify-content:center}
+    .switch{width:56px;height:30px;background:#062033;border-radius:999px;display:inline-flex;align-items:center;padding:4px;cursor:pointer;position:relative}
+    .knob{width:22px;height:22px;border-radius:999px;background:#e6f0fa;transition:transform .28s}
+    .knob.on{transform:translateX(26px)}
+    .tag{font-size:12px;color:var(--muted)}
+
+    /* --- Services --- */
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:26px 0}
+    .card{background:var(--card);padding:18px;border-radius:12px;border:1px solid rgba(255,255,255,0.03);box-shadow:0 8px 25px rgba(2,6,23,0.6);transition:transform .22s,box-shadow .22s}
+    .card:hover{transform:translateY(-8px);box-shadow:0 18px 35px rgba(2,6,23,0.7)}
+    .card h3{margin-bottom:8px}
+    .price{font-weight:700;margin:12px 0}
+
+    /* --- Portfolio --- */
+    .portfolio{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .thumb{height:180px;border-radius:10px;background:linear-gradient(135deg,#123 0%,#246 100%);display:grid;place-items:center;color:rgba(255,255,255,0.9);cursor:pointer;position:relative;overflow:hidden}
+    .thumb span{font-weight:700}
+
+    /* modal */
+    .modal{position:fixed;inset:0;background:rgba(2,6,23,0.8);display:none;align-items:center;justify-content:center;padding:36px}
+    .modal.open{display:flex}
+    .modal .frame{max-width:900px;width:100%;background:#051827;padding:18px;border-radius:12px}
+
+    /* --- About / Workflow --- */
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:26px 0}
+    .muted{color:var(--muted)}
+
+    /* --- Contact --- */
+    footer{margin-top:36px;padding:26px 0;border-top:1px solid rgba(255,255,255,0.03)}
+    .contact-row{display:flex;gap:12px;align-items:center}
+
+    /* --- Responsive --- */
+    @media (max-width:980px){.hero{grid-template-columns:1fr;}.grid{grid-template-columns:1fr}.portfolio{grid-template-columns:repeat(2,1fr)}.two-col{grid-template-columns:1fr}}
+    @media (max-width:560px){.portfolio{grid-template-columns:1fr}.avatar-card{padding:12px}.avatar-stage{height:240px}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden>
+          <!-- logo mark -->
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="3" y="3" width="18" height="18" rx="4" fill="white" fill-opacity="0.06"/>
+            <path d="M6 14c2.5-3 5-5 10-6" stroke="white" stroke-opacity="0.9" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1>FrameForge</h1>
+          <div class="tag muted">Character Animation • Motion Graphics • Concept Art</div>
+        </div>
+      </div>
+      <nav>
+        <a class="btn" href="#portfolio">Portfolio</a>
+        <a class="btn" href="#services">Services</a>
+        <a class="btn primary" href="#contact">Hire Me</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-left">
+          <h2>Professional animation studio — small team vibes, heavyweight results.</h2>
+          <p class="muted">I craft character-driven animation, slick motion graphics, and concept visuals that help creators and brands stand out. Fast turnarounds, clean deliverables, and sharp visual storytelling.</p>
+
+          <div class="ctas">
+            <a class="btn primary" href="#contact">Book a Call</a>
+            <a class="btn" href="#portfolio">See Work</a>
+          </div>
+
+          <div style="margin-top:20px" class="two-col">
+            <div class="card muted">
+              <strong>Turnaround</strong>
+              <div>Short videos: 1–7 days<br/>Episodes/longer: custom</div>
+            </div>
+            <div class="card muted">
+              <strong>Formats</strong>
+              <div>MP4, GIF, WebM, Lottie (svg/json)</div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="avatar-card" aria-hidden>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div style="font-weight:700">Shiva — Lead Animator</div>
+              <div class="tag muted">FrameForge Studio</div>
+            </div>
+            <div class="morph-toggle">
+              <div class="tag muted">Real</div>
+              <div class="switch" id="morphSwitch" role="button" tabindex="0" aria-pressed="false">
+                <div class="knob" id="knob"></div>
+              </div>
+              <div class="tag muted">Animated</div>
+            </div>
+          </div>
+
+          <div class="avatar-stage">
+            <!-- Inline SVG avatar: real-face inspired → animated style on toggle -->
+            <svg class="avatar" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" id="avatarSvg">
+              <defs>
+                <linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#1e3a8a"/><stop offset="1" stop-color="#7c3aed"/></linearGradient>
+                <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+                  <feGaussianBlur stdDeviation="6" result="blur"/>
+                  <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                </filter>
+              </defs>
+
+              <!-- head circle -->
+              <circle cx="100" cy="92" r="52" fill="url(#g1)" opacity="0.12" />
+
+              <!-- face (two states via classes toggled by JS) -->
+              <g id="realFace">
+                <rect x="44" y="58" width="112" height="92" rx="20" fill="#f2d8c4" opacity="0.95"/>
+                <path d="M70 110 q30 18 60 0" stroke="#b57c5b" stroke-width="3" fill="none" stroke-linecap="round"/>
+                <circle cx="76" cy="90" r="6" fill="#2b2b2b"/>
+                <circle cx="124" cy="90" r="6" fill="#2b2b2b"/>
+                <path d="M60 56 q40 -30 80 0" stroke="#1e1e1e" stroke-width="2" fill="none" opacity="0.12"/>
+              </g>
+
+              <g id="animeFace" style="display:none;" filter="url(#glow)">
+                <rect x="48" y="50" width="104" height="100" rx="22" fill="#0b1220" opacity="0.7"/>
+                <path d="M70 110 q30 25 60 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.9"/>
+                <ellipse cx="76" cy="92" rx="10" ry="6" fill="#fff" opacity="0.96"/>
+                <ellipse cx="124" cy="92" rx="10" ry="6" fill="#fff" opacity="0.96"/>
+                <path d="M60 62 q40 -36 80 0" stroke="#7c3aed" stroke-width="3" fill="none" opacity="0.9"/>
+                <g class="spark" transform="translate(0,8)">
+                  <circle cx="50" cy="56" r="3" fill="#ffd27a"/>
+                  <circle cx="150" cy="60" r="2" fill="#ff9f7a"/>
+                </g>
+              </g>
+
+            </svg>
+          </div>
+
+          <div style="display:flex;gap:10px;justify-content:space-between;align-items:center">
+            <div class="muted">Demo: Face morph / style preview</div>
+            <div style="display:flex;gap:8px">
+              <button class="btn" id="downloadBtn">Download</button>
+              <button class="btn primary" id="contactBtn">Contact</button>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <section id="services">
+        <h2>Services</h2>
+        <div class="grid">
+          <div class="card">
+            <h3>Character Animation</h3>
+            <p class="muted">Full character rigs, lip-sync, facial animation and acting beats.</p>
+            <div class="price">From ₹7,500 / short clip</div>
+          </div>
+          <div class="card">
+            <h3>Motion Graphics</h3>
+            <p class="muted">Explainers, intros, kinetic text — fast turnaround and clear deliverables.</p>
+            <div class="price">From ₹5,000</div>
+          </div>
+          <div class="card">
+            <h3>Concept & Storyboard</h3>
+            <p class="muted">Scenes, color keys and animatics to lock the visual direction.</p>
+            <div class="price">Custom quote</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="portfolio">
+        <h2>Recent Work</h2>
+        <div class="portfolio">
+          <div class="thumb" data-title="Character Reel 2025" data-src="#" onclick="openModal(this)"><span>Character Reel</span></div>
+          <div class="thumb" data-title="Motion Pack" data-src="#" onclick="openModal(this)"><span>Motion Pack</span></div>
+          <div class="thumb" data-title="Cultural Short" data-src="#" onclick="openModal(this)"><span>Cultural Short</span></div>
+          <div class="thumb" data-title="Ad Spot" data-src="#" onclick="openModal(this)"><span>Ad Spot</span></div>
+          <div class="thumb" data-title="Animated Logo" data-src="#" onclick="openModal(this)"><span>Logo Animation</span></div>
+          <div class="thumb" data-title="Concept Art" data-src="#" onclick="openModal(this)"><span>Concept Art</span></div>
+        </div>
+      </section>
+
+      <div class="modal" id="modal">
+        <div class="frame">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <div id="modalTitle" style="font-weight:700"></div>
+            <button class="btn" onclick="closeModal()">Close</button>
+          </div>
+          <div id="modalContent" style="min-height:320px;display:grid;place-items:center;color:var(--muted)">Loading preview — replace this with your video embed</div>
+        </div>
+      </div>
+
+      <section>
+        <h2>About / Workflow</h2>
+        <div class="two-col">
+          <div class="card muted">
+            <h3>How I work</h3>
+            <ol style="padding-left:16px;margin-top:8px">
+              <li>Brief & references</li>
+              <li>Concept sketch / animatic</li>
+              <li>Rough animation → feedback</li>
+              <li>Polish → color → final deliverables</li>
+            </ol>
+          </div>
+          <div class="card muted">
+            <h3>Tools</h3>
+            <div>After Effects • Animate • Blender • Spine • Krita • FFMPEG</div>
+            <div style="margin-top:8px">Deliverables: MP4, WebM, PNG sequence, Lottie</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="contact">
+        <h2>Contact</h2>
+        <div class="card">
+          <p class="muted">Email me for quotes, collabs, or gigs. I respond within 24–48 hours on most days.</p>
+          <div class="contact-row" style="margin-top:12px">
+            <div>
+              <strong>Email</strong>
+              <div class="muted">shiva@example.com</div>
+            </div>
+            <div style="margin-left:auto;display:flex;gap:8px">
+              <button class="btn" id="copyEmail">Copy Email</button>
+              <a class="btn primary" id="mailtoLink" href="mailto:shiva@example.com?subject=Project%20Inquiry">Send Email</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div class="muted">© FrameForge — Built by Shiva</div>
+        <div style="display:flex;gap:10px">
+          <a class="btn" href="#">GitHub</a>
+          <a class="btn" href="#">YouTube</a>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    // Simple interactivity: morph toggle, modal preview, utilities
+    const morphSwitch = document.getElementById('morphSwitch');
+    const knob = document.getElementById('knob');
+    const realFace = document.getElementById('realFace');
+    const animeFace = document.getElementById('animeFace');
+    const contactBtn = document.getElementById('contactBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+
+    let isAnimated = false;
+    function toggleMorph(pressed){
+      isAnimated = !isAnimated;
+      knob.classList.toggle('on', isAnimated);
+      realFace.style.display = isAnimated ? 'none' : 'block';
+      animeFace.style.display = isAnimated ? 'block' : 'none';
+      morphSwitch.setAttribute('aria-pressed', String(isAnimated));
+    }
+
+    morphSwitch.addEventListener('click', toggleMorph);
+    morphSwitch.addEventListener('keydown', (e)=>{ if(e.key==='Enter' || e.key===' ') toggleMorph(); });
+
+    // Modal logic: currently shows placeholder message. Replace data-src with video/embed links
+    function openModal(el){
+      const modal = document.getElementById('modal');
+      const title = document.getElementById('modalTitle');
+      const content = document.getElementById('modalContent');
+      title.textContent = el.dataset.title || 'Preview';
+      content.innerHTML = '<div style="padding:20px;text-align:center;">Replace this with an <code>&lt;video&gt;</code> or embedded player.\n<br/>Example: &lt;video controls src=\"path/to/video.mp4\" style=\"max-width:100%\"&gt;&lt;/video&gt;</div>';
+      modal.classList.add('open');
+    }
+    function closeModal(){document.getElementById('modal').classList.remove('open');}
+    document.getElementById('modal').addEventListener('click',(e)=>{ if(e.target.id==='modal') closeModal(); });
+
+    // Copy email
+    document.getElementById('copyEmail').addEventListener('click', async ()=>{
+      try{ await navigator.clipboard.writeText('shiva@example.com'); alert('Email copied to clipboard'); }
+      catch(e){ prompt('Copy email manually', 'shiva@example.com'); }
+    });
+
+    contactBtn.addEventListener('click', ()=>{ document.getElementById('mailtoLink').click(); });
+
+    downloadBtn.addEventListener('click', ()=>{
+      // Simple dummy download: create a tiny text file. Replace with real deliverable link.
+      const blob = new Blob(['FrameForge demo pack'],{type:'text/plain'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'frameforge-demo.txt'; a.click(); URL.revokeObjectURL(url);
+    });
+
+    // Accessibility helper: focus trap simple
+    document.addEventListener('keydown', (e)=>{ if(e.key==='Escape') closeModal(); });
+
+  </script>
+
+  <!--
+  HOW TO ADD IMAGES / VIDEOS
+  1) Create a folder in your repo called `assets` and upload your thumbnails and videos.
+  2) Replace the .thumb elements' data-src attribute with the relative path: data-src="assets/myvideo.mp4".
+  3) Inside openModal(), switch content.innerHTML to include a <video controls src="assets/myvideo.mp4"></video> or iframe embed (YouTube/Vimeo).
+
+  DEPLOY NOTES (GitHub Pages)
+  - For a user site: name the repo <your-username>.github.io and push index.html to main branch.
+  - For a project site: push index.html to branch main, then in Settings > Pages select 'main' and folder '/root' (or /docs if you placed it there).
+  - Wait a minute — live URL is shown in Pages section.
+
+  Need it split into separate files (index.html, style.css, script.js)? Reply 'split please' and I'll provide them.
+  -->
+</body>
+</html>
